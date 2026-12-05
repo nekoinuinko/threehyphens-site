@@ -1,0 +1,164 @@
+/* Keep the route to the work short on narrow screens. */
+.site-header {
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+}
+
+.wordmark {
+  font-size: 1rem;
+}
+
+.site-nav {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 0.65rem;
+}
+
+.site-nav a {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+}
+
+.series-hero-main {
+  padding: 1.4rem 1.2rem 1.6rem;
+}
+
+.series-page .series-hero h1 {
+  font-size: clamp(1.45rem, 6.5vw, 1.85rem);
+  line-height: 1.4;
+}
+
+.series-kicker {
+  margin-bottom: 0.7rem;
+}
+
+.series-hero .three-lines {
+  margin: 0.9rem 0;
+}
+
+.series-synopsis {
+  margin-top: 0.85rem;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.series-meta,
+.series-actions,
+.series-hero-main > .read-start {
+  margin-top: 1rem;
+}
+
+.series-aside[aria-label="作品装飾"] {
+  display: none;
+}
+
+.contents-heading {
+  padding: 1.15rem 1.2rem;
+}
+
+.contents-heading h2 {
+  font-size: 1.35rem;
+}
+
+.reader-main {
+  padding-inline: 1.15rem;
+}
+
+.reader-main .breadcrumb {
+  padding-top: 0.65rem;
+}
+
+.reader-header {
+  padding: 1.25rem 0 0.9rem;
+}
+
+.reader-header h1 {
+  font-size: clamp(1.35rem, 6vw, 1.65rem);
+  line-height: 1.4;
+}
+
+.reader-header .reader-chapter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.reader-header .reader-chapter span {
+  margin-bottom: 0;
+}
+
+.reader-kicker {
+  margin-bottom: 0.55rem;
+}
+
+.reader-series-name,
+.toc-shortcut {
+  margin-top: 0.75rem;
+}
+
+.story-body {
+  padding-top: 1.35rem;
+}
+
+.gallery-breadcrumb {
+  padding: 0.65rem 1.15rem;
+}
+
+.gallery-page-number {
+  padding: 0.8rem 1.15rem;
+}
+
+.gallery-page-number > span {
+  margin-right: 0.65rem;
+}
+
+.gallery-page-number strong {
+  font-size: 1.8rem;
+}
+
+.gallery-heading {
+  padding: 0.95rem 1.15rem 1rem;
+}
+
+.gallery-kicker {
+  margin-bottom: 0.5rem;
+}
+
+.gallery-heading h1 {
+  font-size: clamp(1.35rem, 6vw, 1.65rem);
+}
+
+.gallery-heading > p:last-child {
+  margin-top: 0.5rem;
+}
+
+/* Keep an accessible heading on illustration pages without the visual block. */
+.gallery-page:not(.comic-page) .gallery-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gallery-page:not(.comic-page) .gallery-heading > p {
+  display: none;
+}
+
+.gallery-page:not(.comic-page) .gallery-page-number {
+  border-bottom: 0;
+}
+
+.gallery-pagination--top {
+  min-height: 3.5rem;
+}
+
+.gallery-collection {
+  padding-top: 1.4rem;
+}
