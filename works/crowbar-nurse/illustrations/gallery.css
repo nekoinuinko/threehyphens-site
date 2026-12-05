@@ -219,6 +219,12 @@
   padding: clamp(4rem, 8vw, 7rem) 0;
 }
 
+@media (min-width: 901px) {
+  .gallery-collection {
+    padding-top: clamp(2.5rem, 4.25vw, 3.75rem);
+  }
+}
+
 .gallery-item {
   width: min(100%, 46rem);
   margin: 0 auto clamp(5rem, 10vw, 9rem);
