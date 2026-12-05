@@ -585,6 +585,18 @@ img {
   text-underline-offset: 0.25rem;
 }
 
+.site-footer-links {
+  display: flex;
+  min-inline-size: max-content;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: 0.5rem clamp(0.375rem, 1.2vw, 1rem);
+}
+
+.site-footer-links a {
+  white-space: nowrap;
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
@@ -720,6 +732,19 @@ img {
 
   .site-footer p:nth-child(2) {
     display: none;
+  }
+
+  .site-footer:has(.site-footer-links) {
+    padding-inline: 0.75rem;
+  }
+
+  .site-footer-links {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.375rem;
+    font-size: clamp(0.625rem, 2.8vw, 0.68rem);
+    letter-spacing: 0;
   }
 }
 
