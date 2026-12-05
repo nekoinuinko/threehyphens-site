@@ -244,7 +244,7 @@
 }
 
 .reader-header {
-  padding: clamp(4rem, 9vw, 7rem) 0 3.5rem;
+  padding: clamp(4rem, 9vw, 7rem) 0 2.5rem;
   border-bottom: 1px solid var(--ink);
 }
 
@@ -288,7 +288,7 @@
 .story-body {
   width: min(100%, 42rem);
   margin: 0 auto;
-  padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(3.5rem, 8vw, 6.5rem);
   font-size: clamp(1rem, 1.7vw, 1.1rem);
   line-height: 2.15;
   overflow-wrap: anywhere;
@@ -448,11 +448,11 @@
   }
 
   .reader-header {
-    padding: 3.5rem 0 2.5rem;
+    padding: 3.5rem 0 2rem;
   }
 
   .story-body {
-    padding: 3.5rem 0 4.5rem;
+    padding: 2.5rem 0 4.5rem;
     line-height: 2.05;
   }
 
