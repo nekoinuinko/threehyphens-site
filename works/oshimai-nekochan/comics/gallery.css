@@ -101,10 +101,16 @@
 .gallery-heading h1 {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
   font-weight: 850;
   line-height: 1.18;
   letter-spacing: -0.055em;
+}
+
+@media (min-width: 901px) {
+  .gallery-heading h1 {
+    font-size: clamp(1.875rem, 2.6vw, 2.25rem);
+  }
 }
 
 .gallery-heading > p:last-child {
