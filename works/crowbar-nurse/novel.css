@@ -278,6 +278,17 @@
   letter-spacing: -0.035em;
 }
 
+/* Keep titles prominent without forcing extra lines on wide screens. */
+@media (min-width: 901px) {
+  .series-hero h1 {
+    font-size: clamp(2.125rem, 3.1vw, 2.625rem);
+  }
+
+  .reader-header h1 {
+    font-size: clamp(1.875rem, 2.6vw, 2.25rem);
+  }
+}
+
 .reader-series-name {
   margin: 1.5rem 0 0;
   color: var(--muted);
@@ -498,6 +509,12 @@
   font-size: clamp(2.2rem, 3.2vw, 3.25rem);
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 901px) {
+  .crowbar-series .series-hero h1 {
+    font-size: clamp(2rem, 2.9vw, 2.5rem);
+  }
 }
 
 .crowbar-series .series-aside {
