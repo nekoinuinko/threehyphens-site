@@ -110,6 +110,7 @@
 
 .gallery-page-number {
   padding: 0.8rem 1.15rem;
+  border-bottom: 0;
 }
 
 .gallery-page-number > span {
@@ -120,24 +121,8 @@
   font-size: 1.8rem;
 }
 
+/* Keep the page title available to screen readers without the visual block. */
 .gallery-heading {
-  padding: 0.95rem 1.15rem 1rem;
-}
-
-.gallery-kicker {
-  margin-bottom: 0.5rem;
-}
-
-.gallery-heading h1 {
-  font-size: clamp(1.35rem, 6vw, 1.65rem);
-}
-
-.gallery-heading > p:last-child {
-  margin-top: 0.5rem;
-}
-
-/* Keep an accessible heading on illustration pages without the visual block. */
-.gallery-page:not(.comic-page) .gallery-heading {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -147,12 +132,8 @@
   white-space: nowrap;
 }
 
-.gallery-page:not(.comic-page) .gallery-heading > p {
+.gallery-heading > p {
   display: none;
-}
-
-.gallery-page:not(.comic-page) .gallery-page-number {
-  border-bottom: 0;
 }
 
 .gallery-pagination--top {
