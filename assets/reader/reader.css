@@ -9,8 +9,7 @@
   letter-spacing: normal;
 }
 .reader-settings { border-left: 3px solid var(--accent); }
-.reader-settings summary { cursor: pointer; font-weight: 700; min-height: 2rem; }
-.reader-settings summary::after { content: "文字・余白・紙面"; display: inline-block; margin-left: 1em; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+.reader-settings summary { cursor: pointer; font-weight: 700; min-height: 2rem; text-align: left; }
 .reader-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: 1rem 0; }
 .reader-control { display: grid; gap: 0.4rem; min-width: 0; }
 .reader-control label { font-weight: 700; }
