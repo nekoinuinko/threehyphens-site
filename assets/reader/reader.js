@@ -59,8 +59,7 @@
     return {
       size: number(s.size, 14, 32), width: number(s.width, 20, 60),
       leading: ['narrow', 'normal', 'wide'].includes(s.leading) ? s.leading : 'normal',
-      theme: ['site', 'white', 'black', 'cream', 'blue'].includes(s.theme) ? s.theme : 'site',
-      font: ['serif', 'sans'].includes(s.font) ? s.font : 'serif'
+      theme: ['site', 'white', 'black', 'blue'].includes(s.theme) ? s.theme : 'site'
     };
   }
   function validateProgress(raw) {
@@ -136,7 +135,6 @@
       set('--reader-line-width', settings.width ? `${settings.width * fontSize}px` : null);
       if (settings.width) body.dataset.readerWidth = ''; else delete body.dataset.readerWidth;
       set('--reader-leading', ({ narrow: '1.7', wide: '2.6' })[settings.leading]);
-      set('--reader-font', settings.font === 'sans' ? 'var(--sans)' : null);
       if (settings.theme === 'site') delete body.dataset.readerTheme; else body.dataset.readerTheme = settings.theme;
     }
     const initialSize = Math.round(parseFloat(getComputedStyle(story).fontSize));
@@ -168,9 +166,8 @@
     control('size', '文字サイズ');
     control('leading', '行のゆとり（行間）', [['narrow', '狭い'], ['normal', '普通'], ['wide', '広い']]);
     control('width', '1行の長さ（PC・文字数の目安）');
-    control('theme', '紙面の色', [['site', 'サイト標準'], ['white', '白'], ['black', '黒'], ['cream', '生成り'], ['blue', '水色']]);
-    control('font', '本文の書体', [['serif', '明朝'], ['sans', 'ゴシック']]);
-    panel.append(element('p', 'reader-help', '表示幅は全角文字での目安です。スマートフォンでは画面幅に合わせます。背景色と書体は読書エリアに適用します。'));
+    control('theme', '紙面の色', [['site', 'サイト標準'], ['white', '白'], ['black', '黒'], ['blue', 'ライトブルー']]);
+    panel.append(element('p', 'reader-help', '表示幅は全角文字での目安です。スマートフォンでは画面幅に合わせます。背景色は読書エリアに適用します。'));
     const reset = element('button', '', '読書設定を標準に戻す'); reset.type = 'button';
     reset.addEventListener('click', () => {
       settings = validateSettings(null); save(settingsKey, settings); applySettings();
