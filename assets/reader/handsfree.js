@@ -1,16 +1,22 @@
-/* Optional hands-free controls; the novel remains readable without this script. */
+/* Shared optional hands-free controls for novel and image readers. */
 (() => {
   'use strict';
   window.NovelReaderHandsfree = function ({ story, settingsToggle, panel: readingPanel,
     episodes, current, episodeURL, work, namespace, read, save, element, updateNotices,
-    onReading, onComplete }) {
-    const prefsKey = `${namespace}handsfree`;
+    onReading = () => {}, onComplete = () => {}, mount, media = false }) {
+    const prefsKey = `${namespace}${media ? 'handsfree-gallery' : 'handsfree'}`;
     const handoffKey = `${namespace}handsfree-next`;
     const tokenParam = 'reader-next';
     const namePrefix = 'novel-reader-handoff:';
+    const minimum = media ? 0.5 : 60, maximum = media ? 12 : 1800;
+    const step = media ? 0.1 : 10, nudge = media ? 0.2 : 20;
+    const normalize = value => Number(Math.max(minimum, Math.min(maximum, Math.round(value / step) * step)).toFixed(media ? 1 : 0));
+    const speedText = () => media ? `${prefs.speed.toFixed(1)}画面／分` : `${prefs.speed}字／分`;
+    const contentName = media ? '画像・説明文' : '本文';
+    const endName = media ? 'ページ末' : '本文末';
     const raw = read(prefsKey) || {};
     const prefs = {
-      speed: typeof raw.speed === 'number' && Number.isFinite(raw.speed) ? Math.max(60, Math.min(1800, Math.round(raw.speed / 10) * 10)) : 400,
+      speed: typeof raw.speed === 'number' && Number.isFinite(raw.speed) ? normalize(raw.speed) : media ? 2 : 400,
       delay: [0, 3, 5, 10].includes(raw.delay) ? raw.delay : 5,
       tap: raw.tap !== false, next: raw.next === true, wake: raw.wake !== false
     };
@@ -33,13 +39,14 @@
       toggle.setAttribute('aria-expanded', String(!panel.hidden));
       marker.textContent = panel.hidden ? '▸' : '▾';
     });
-    settingsToggle.after(toggle); readingPanel.after(panel);
+    if (mount) mount.append(toggle, panel);
+    else { settingsToggle.after(toggle); readingPanel.after(panel); }
     const controls = element('div', 'reader-controls'); panel.append(controls);
     const speedWrap = element('div', 'reader-control');
     const speedLabel = element('label', '', '読む速さ '); speedLabel.htmlFor = 'handsfree-speed';
     const speedOutput = element('output'); speedOutput.htmlFor = 'handsfree-speed'; speedLabel.append(speedOutput);
     const speed = element('input'); speed.type = 'range'; speed.id = 'handsfree-speed';
-    speed.min = '60'; speed.max = '1800'; speed.step = '10'; speed.value = prefs.speed;
+    speed.min = minimum; speed.max = maximum; speed.step = step; speed.value = prefs.speed;
     speed.addEventListener('input', () => changeSpeed(Number(speed.value)));
     speedWrap.append(speedLabel, speed); controls.append(speedWrap);
     const delayWrap = element('div', 'reader-control');
@@ -58,10 +65,10 @@
       });
       wrap.append(input, element('span', '', label)); panel.append(wrap);
     }
-    checkbox('tap', '本文のタップ・クリックで一時停止する');
-    checkbox('next', '本文末で次の話へ移動して読み続ける（同じ作品のみ）');
+    checkbox('tap', media ? '画像の余白・説明文のタップで一時停止する（画像の拡大はそのまま）' : '本文のタップ・クリックで一時停止する');
+    checkbox('next', media ? 'ページ末で次のページへ移動して読み続ける（同じ作品・コーナーのみ）' : '本文末で次の話へ移動して読み続ける（同じ作品のみ）');
     checkbox('wake', '自動スクロール中は画面の消灯を防ぐ（対応ブラウザー）');
-    panel.append(element('p', 'reader-help', '速さは文字／分の目安です。文字サイズ・行間・表示幅に合わせて動く速さを調整します。手動スクロールやタブの切り替えで一時停止し、再開はボタンで行います。'));
+    panel.append(element('p', 'reader-help', (media ? '速さは1分間に進む画面数の目安です。1.0なら約1分で1画面分進みます。画像の読み込み中は待機し、拡大リンクはそのまま使えます。' : '速さは文字／分の目安です。文字サイズ・行間・表示幅に合わせて動く速さを調整します。') + '手動スクロールやタブの切り替えで一時停止し、再開はボタンで行います。'));
     const buttons = element('div', 'handsfree-buttons');
     const mainButton = button('開始', () => active() ? pause() : start());
     const endButton = button('終了', () => stop());
@@ -73,9 +80,9 @@
     const dock = element('section', 'handsfree-dock'); dock.hidden = true; dock.setAttribute('aria-label', '自動スクロールの操作');
     const dockInfo = element('p', 'handsfree-dock-info'); dockInfo.setAttribute('role', 'status');
     const dockButtons = element('div', 'handsfree-buttons');
-    const slower = button('減速', () => changeSpeed(prefs.speed - 20));
+    const slower = button('減速', () => changeSpeed(prefs.speed - nudge));
     const dockPause = button('一時停止', () => active() ? pause() : start());
-    const faster = button('加速', () => changeSpeed(prefs.speed + 20));
+    const faster = button('加速', () => changeSpeed(prefs.speed + nudge));
     dockButtons.append(slower, dockPause, faster, button('終了', () => stop()));
     dock.append(dockInfo, dockButtons);
     // Stay in the reader theme's scope so dark/light paper colors also reach the dock.
@@ -83,17 +90,17 @@
     function button(text, action) { const b = element('button', '', text); b.type = 'button'; b.addEventListener('click', action); return b; }
     function show(message) {
       status.textContent = message;
-      dockInfo.textContent = `${message} · ${prefs.speed}字／分`;
+      dockInfo.textContent = `${message} · ${speedText()}`;
       mainButton.textContent = active() ? '一時停止' : state === 'paused' ? '再開' : '開始';
       dockPause.textContent = active() ? '一時停止' : '再開';
       endButton.disabled = state === 'idle';
     }
     function changeSpeed(value) {
-      prefs.speed = Math.max(60, Math.min(1800, value));
-      speed.value = prefs.speed; speedOutput.textContent = `${prefs.speed}字／分`;
-      speed.setAttribute('aria-valuetext', `${prefs.speed}字／分`);
-      slower.disabled = prefs.speed <= 60; faster.disabled = prefs.speed >= 1800;
-      dockInfo.textContent = `${status.textContent} · ${prefs.speed}字／分`;
+      prefs.speed = normalize(value);
+      speed.value = prefs.speed; speedOutput.textContent = speedText();
+      speed.setAttribute('aria-valuetext', speedText());
+      slower.disabled = prefs.speed <= minimum; faster.disabled = prefs.speed >= maximum;
+      dockInfo.textContent = `${status.textContent} · ${speedText()}`;
       save(prefsKey, prefs);
     }
     function clearHandoff() { try { sessionStorage.removeItem(handoffKey); } catch { /* Optional continuity only. */ } }
@@ -121,6 +128,7 @@
     }
     function halt() {
       generation++; clearTimeout(timer); cancelAnimationFrame(raf);
+      waitingForImages = false;
       document.documentElement.classList.remove('reader-autoscrolling');
       endSince = null; releaseWake();
       if (!navigating) clearHandoff();
@@ -151,23 +159,46 @@
     function visibleHeight() { return Math.min(innerHeight, window.visualViewport?.height || innerHeight); }
     function reserve() { return dock.getBoundingClientRect().height + 36; }
     function endVisible(rect) { return rect.bottom > 0 && rect.bottom <= visibleHeight() - reserve() + 2; }
+    let waitingForImages = false;
+    const images = media ? [...story.querySelectorAll('img')] : [];
+    images.forEach(img => img.addEventListener('load', () => { layoutDirty = true; endSince = null; }));
+    function imagesReady() {
+      const nearby = images.filter(img => {
+        const rect = img.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < visibleHeight() * 1.5;
+      });
+      if (nearby.some(img => img.complete && !img.naturalWidth)) {
+        pause('画像を読み込めませんでした。通信状況を確認し、ページを再読み込みしてから開始してください。'); return false;
+      }
+      if (nearby.some(img => !img.complete)) {
+        if (!waitingForImages) show('画像の読み込みを待っています。');
+        waitingForImages = true; endSince = null; return false;
+      }
+      if (waitingForImages) { waitingForImages = false; show('自動スクロール中です。'); }
+      return true;
+    }
     function frame(now) {
       if (state !== 'running') return;
       if (document.visibilityState !== 'visible') { pause('タブを離れたため一時停止しました。'); return; }
+      if (media && !imagesReady()) {
+        previousTime = now;
+        if (state === 'running') raf = requestAnimationFrame(frame);
+        return;
+      }
       if (layoutDirty) { measure(); position = scrollY; }
       const dt = previousTime ? Math.min((now - previousTime) / 1000, 0.1) : 0;
       previousTime = now;
       // Account for native/programmatic scrolling without pulling the reader back.
       if (Math.abs(scrollY - lastScroll) > 2) { position = scrollY; endSince = null; }
       const rect = lastRect();
-      if (rect.bottom <= 0) { stop('本文末を過ぎたため停止しました。'); return; }
+      if (rect.bottom <= 0) { stop(`${endName}を過ぎたため停止しました。`); return; }
       if (endVisible(rect)) {
         endSince ??= now;
         if (now - endSince >= 2000) { finish(); return; }
       } else {
         endSince = null;
         const target = Math.max(0, scrollY + rect.bottom - visibleHeight() + reserve());
-        position = Math.min(target, position + prefs.speed / 60 * pixelsPerCharacter * dt);
+        position = Math.min(target, position + prefs.speed / 60 * (media ? visibleHeight() : pixelsPerCharacter) * dt);
         window.scrollTo({ top: position, behavior: 'instant' });
       }
       lastScroll = scrollY; raf = requestAnimationFrame(frame);
@@ -175,7 +206,7 @@
     function start() {
       if (document.visibilityState !== 'visible') return;
       halt(); dock.hidden = false;
-      if (lastRect().bottom <= 0) { stop('本文末を過ぎています。読みたい位置に戻ってから開始してください。'); return; }
+      if (lastRect().bottom <= 0) { stop(`${endName}を過ぎています。読みたい位置に戻ってから開始してください。`); return; }
       const id = generation;
       state = prefs.delay ? 'waiting' : 'running'; requestWake();
       const deadline = performance.now() + prefs.delay * 1000;
@@ -197,7 +228,7 @@
     }
     function finish() {
       onComplete();
-      stop(next ? '本文末で停止しました。' : '最終話の本文末で停止しました。');
+      stop(next ? `${endName}で停止しました。` : media ? '最終ページの末尾で停止しました。' : '最終話の本文末で停止しました。');
       if (!prefs.next || !next) return;
       // One-use, short-lived, tab-scoped handoff, tied to exact source/target URLs.
       // A query nonce alone cannot start scrolling in another tab or work.
@@ -215,11 +246,13 @@
         navigating = true; location.assign(target.href);
       } catch {
         window.name = previousName;
-        navigating = false; clearHandoff(); show('一時保存を利用できないため、次話への自動移動を停止しました。');
+        navigating = false; clearHandoff(); show(`一時保存を利用できないため、${media ? '次ページ' : '次話'}への自動移動を停止しました。`);
       }
     }
     function manual(event) {
-      if (!active() || event.target.closest?.(interactive)) return;
+      // Gallery images are links: swiping/wheeling over them is still manual
+      // scrolling. Only form controls keep their own scrolling/key behavior.
+      if (!active() || event.target.closest?.('button, input, select, textarea, summary, [contenteditable]')) return;
       if (event.type === 'keydown' && !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) return;
       pause('手動操作のため一時停止しました。');
     }
@@ -229,7 +262,7 @@
       if (active() && event.clientX >= document.documentElement.clientWidth) pause('手動操作のため一時停止しました。');
     });
     story.addEventListener('click', event => {
-      if (prefs.tap && active() && !event.target.closest?.(interactive) && !window.getSelection()?.toString()) pause('本文のタップ・クリックで一時停止しました。');
+      if (prefs.tap && active() && !event.target.closest?.(interactive) && !window.getSelection()?.toString()) pause(`${contentName}のタップ・クリックで一時停止しました。`);
     });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && active()) pause('タブを離れたため一時停止しました。'); });
     window.addEventListener('pagehide', () => { halt(); state = 'paused'; });
@@ -253,7 +286,7 @@
       // Wait for the restored document layout before positioning at the next text.
       // Treat this brief preparation as active too, so leaving the tab or a manual
       // pause cancels the queued frames instead of starting after the reader returns.
-      state = 'waiting'; dock.hidden = false; show('次の話を準備しています。');
+      state = 'waiting'; dock.hidden = false; show(media ? '次のページを準備しています。' : '次の話を準備しています。');
       const id = generation;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (id !== generation || document.visibilityState !== 'visible' || state !== 'waiting') return;
