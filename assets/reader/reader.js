@@ -206,7 +206,7 @@
     status = element('p'); status.setAttribute('role', 'status');
     toggle = element('button'); toggle.type = 'button';
     toggle.addEventListener('click', () => { autoDisabled = true; cancelAuto(); setRead(!progress.read.includes(current)); });
-    finish.append(status, toggle, element('p', 'reader-help', 'スクロールなどの操作後、本文末が2秒間表示されると読了になります。短い話は「読了にする」でも記録できます。「続きを読む」は最後に開いた話に戻ります。'));
+    finish.append(status, toggle);
     const episodeNav = story.closest('.episode-article')?.querySelector('.episode-nav');
     (episodeNav || story).after(finish);
     const last = story.lastElementChild;
