@@ -149,6 +149,7 @@
       if (settings.width) body.dataset.readerWidth = ''; else delete body.dataset.readerWidth;
       set('--reader-leading', ({ narrow: '1.7', wide: '2.6' })[settings.leading]);
       if (settings.theme === 'site') delete body.dataset.readerTheme; else body.dataset.readerTheme = settings.theme;
+      story.dispatchEvent(new Event('novel-reader:layout'));
     }
     const initialSize = Math.round(parseFloat(getComputedStyle(story).fontSize));
     function control(key, label, choices) {
@@ -197,7 +198,9 @@
       const headingTop = element('div', 'reader-heading-top');
       const metadata = element('div', 'reader-heading-meta');
       header.querySelectorAll(':scope > .reader-chapter, :scope > .reader-kicker').forEach(el => metadata.append(el));
-      headingTop.append(metadata, settingsToggle);
+      const actions = element('div', 'reader-heading-actions');
+      actions.append(settingsToggle);
+      headingTop.append(metadata, actions);
       header.prepend(headingTop, panel);
       const seriesName = header.querySelector(':scope > .reader-series-name');
       if (seriesName) header.prepend(seriesName);
@@ -241,6 +244,12 @@
     }
     document.addEventListener('visibilitychange', recordVisit);
     applySettings(); recordVisit(); renderProgress(); updateNotices();
+    window.NovelReaderHandsfree?.({
+      story, settingsToggle, panel, episodes, current, episodeURL, work, namespace,
+      read, save, element, updateNotices,
+      onReading() { armed = true; checkEnd(); },
+      onComplete() { if (!autoDisabled && atEnd()) setRead(true); }
+    });
   }
   window.addEventListener('storage', event => {
     if (event.key === progressKey || event.key === null) { progress = validateProgress(read(progressKey)); renderProgress(); }

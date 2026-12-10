@@ -24,7 +24,11 @@ for (const dir of await fs.readdir(path.join(root, 'works'), { withFileTypes: tr
     const prefix = filename === 'index.html' ? '../../' : '../../../';
     if (!html.includes('data-reader-work=')) html = html.replace(/<body class="([^"]+)"/, `<body class="$1" data-reader-work="${dir.name}"`);
     if (!html.includes('assets/reader/reader.css')) html = html.replace('  </head>', `    <link rel="stylesheet" href="${prefix}assets/reader/reader.css?v=20261210-1">\n    <script defer src="${prefix}assets/reader/catalog.js?v=20261210-1"></script>\n    <script defer src="${prefix}assets/reader/reader.js?v=20261210-1"></script>\n  </head>`);
-    html = html.replace(/(assets\/reader\/reader\.(?:css|js)\?v=)[^"\s]+/g, '$120261210-11');
+    if (filename !== 'index.html' && !html.includes('assets/reader/handsfree.js')) {
+      html = html.replace(/(    <script defer src="[^"]*assets\/reader\/reader\.js[^"\s]*"><\/script>)/,
+        `    <script defer src="${prefix}assets/reader/handsfree.js?v=20261210-12"></script>\n$1`);
+    }
+    html = html.replace(/(assets\/reader\/(?:reader\.(?:css|js)|handsfree\.js)\?v=)[^"\s]+/g, '$120261210-12');
     if (filename !== 'index.html') {
       const index = episodes.findIndex(e => `episodes/${e.id}` === filename);
       const bottomNav = html.match(/<nav class="episode-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
