@@ -199,6 +199,8 @@
       header.querySelectorAll(':scope > .reader-chapter, :scope > .reader-kicker').forEach(el => metadata.append(el));
       headingTop.append(metadata, settingsToggle);
       header.prepend(headingTop, panel);
+      const seriesName = header.querySelector(':scope > .reader-series-name');
+      if (seriesName) header.prepend(seriesName);
     } else {
       story.before(settingsToggle, panel);
     }
