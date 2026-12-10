@@ -59,7 +59,7 @@
     return {
       size: number(s.size, 14, 32), width: number(s.width, 20, 60),
       leading: ['narrow', 'normal', 'wide'].includes(s.leading) ? s.leading : 'normal',
-      theme: ['site', 'white', 'black', 'blue'].includes(s.theme) ? s.theme : 'site'
+      theme: ['site', 'white', 'black', 'blue', 'pink-beige'].includes(s.theme) ? s.theme : 'site'
     };
   }
   function validateProgress(raw) {
@@ -179,7 +179,7 @@
     control('size', '文字サイズ');
     control('leading', '行のゆとり（行間）', [['narrow', '狭い'], ['normal', '普通'], ['wide', '広い']]);
     control('width', '1行の長さ（PC・文字数の目安）');
-    control('theme', '紙面の色', [['site', 'サイト標準'], ['white', '白'], ['black', '黒'], ['blue', 'ライトブルー']]);
+    control('theme', '紙面の色', [['site', 'サイト標準'], ['white', '白'], ['black', '黒'], ['blue', 'ライトブルー'], ['pink-beige', 'ピンクベージュ']]);
     panel.append(element('p', 'reader-help', '表示幅は全角文字での目安です。スマートフォンでは画面幅に合わせます。背景色は読書エリアに適用します。'));
     const reset = element('button', '', '読書設定を標準に戻す'); reset.type = 'button';
     reset.addEventListener('click', () => {

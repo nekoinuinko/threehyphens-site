@@ -24,7 +24,7 @@ for (const dir of await fs.readdir(path.join(root, 'works'), { withFileTypes: tr
     const prefix = filename === 'index.html' ? '../../' : '../../../';
     if (!html.includes('data-reader-work=')) html = html.replace(/<body class="([^"]+)"/, `<body class="$1" data-reader-work="${dir.name}"`);
     if (!html.includes('assets/reader/reader.css')) html = html.replace('  </head>', `    <link rel="stylesheet" href="${prefix}assets/reader/reader.css?v=20261210-1">\n    <script defer src="${prefix}assets/reader/catalog.js?v=20261210-1"></script>\n    <script defer src="${prefix}assets/reader/reader.js?v=20261210-1"></script>\n  </head>`);
-    html = html.replace(/(assets\/reader\/reader\.(?:css|js)\?v=)[^"\s]+/g, '$120261210-7');
+    html = html.replace(/(assets\/reader\/reader\.(?:css|js)\?v=)[^"\s]+/g, '$120261210-8');
     await fs.writeFile(fullPath, html);
   }
 }
