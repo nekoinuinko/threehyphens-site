@@ -8,8 +8,17 @@
   font: 0.9rem/1.7 var(--sans);
   letter-spacing: normal;
 }
-.reader-settings { border-right: 3px solid var(--accent); }
-.reader-settings summary { cursor: pointer; font-weight: 700; min-height: 2rem; text-align: right; list-style-position: inside; }
+.reader-heading-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; }
+.reader-heading-meta { min-width: 0; }
+.reader-settings-toggle {
+  min-height: 2rem; margin: -0.35rem 0 0; padding: 0.35rem 0;
+  border: 0; background: transparent; color: var(--muted);
+  font: 600 0.72rem/1.7 var(--sans); text-align: right; white-space: nowrap; cursor: pointer;
+}
+.reader-settings-toggle:hover { color: var(--accent); }
+.reader-settings-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.reader-settings { margin: 0 0 1.5rem; }
+.reader-settings[hidden] { display: none; }
 .reader-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: 1rem 0; }
 .reader-control { display: grid; gap: 0.4rem; min-width: 0; }
 .reader-control label { font-weight: 700; }

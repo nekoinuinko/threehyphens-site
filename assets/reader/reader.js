@@ -117,8 +117,21 @@
     document.getElementById('contents')?.before(progressPanel);
     renderProgress(); updateNotices();
   } else {
-    const panel = element('details', 'reader-settings');
-    panel.append(element('summary', '', '読みやすさを調整'));
+    const panel = element('div', 'reader-settings');
+    panel.id = 'reader-settings-panel';
+    panel.hidden = true;
+    const settingsToggle = element('button', 'reader-settings-toggle');
+    settingsToggle.type = 'button';
+    settingsToggle.setAttribute('aria-controls', panel.id);
+    settingsToggle.setAttribute('aria-expanded', 'false');
+    const settingsMarker = element('span', '', '▸');
+    settingsMarker.setAttribute('aria-hidden', 'true');
+    settingsToggle.append(settingsMarker, ' 読みやすさを調整');
+    settingsToggle.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      settingsToggle.setAttribute('aria-expanded', String(!panel.hidden));
+      settingsMarker.textContent = panel.hidden ? '▸' : '▾';
+    });
     const controls = element('div', 'reader-controls');
     panel.append(controls);
     let endTimer;
@@ -179,7 +192,16 @@
     });
     panel.append(reset, element('p', 'reader-save-notice'));
     panel.querySelector('.reader-save-notice').setAttribute('role', 'status');
-    story.before(panel);
+    const header = document.querySelector('.reader-header');
+    if (header) {
+      const headingTop = element('div', 'reader-heading-top');
+      const metadata = element('div', 'reader-heading-meta');
+      header.querySelectorAll(':scope > .reader-chapter, :scope > .reader-kicker').forEach(el => metadata.append(el));
+      headingTop.append(metadata, settingsToggle);
+      header.prepend(headingTop, panel);
+    } else {
+      story.before(settingsToggle, panel);
+    }
     const finish = element('section', 'reading-finish'); finish.setAttribute('aria-label', 'この話の読了状態');
     status = element('p'); status.setAttribute('role', 'status');
     toggle = element('button'); toggle.type = 'button';
