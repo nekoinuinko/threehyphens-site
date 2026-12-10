@@ -37,7 +37,7 @@
 .reader-resume { display: inline-block; padding: 0.65rem 1rem; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 700; }
 .reader-resume[hidden] { display: none; }
 .reader-read-check { display: inline-block; margin-left: 0.6em; color: var(--accent); font: 700 0.8rem/1.5 var(--sans); white-space: nowrap; }
-.reading-finish { margin-top: 0; }
+.reading-finish { margin: 1.5rem 0 0; }
 .reading-finish p { margin: 0.6rem 0; }
 .reader-page[data-reader-ready] .story-body {
   width: 100%; max-width: var(--reader-line-width, 42rem);
