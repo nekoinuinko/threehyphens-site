@@ -8,8 +8,8 @@
   font: 0.9rem/1.7 var(--sans);
   letter-spacing: normal;
 }
-.reader-settings { border-left: 3px solid var(--accent); }
-.reader-settings summary { cursor: pointer; font-weight: 700; min-height: 2rem; text-align: left; }
+.reader-settings { border-right: 3px solid var(--accent); }
+.reader-settings summary { cursor: pointer; font-weight: 700; min-height: 2rem; text-align: right; }
 .reader-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: 1rem 0; }
 .reader-control { display: grid; gap: 0.4rem; min-width: 0; }
 .reader-control label { font-weight: 700; }
