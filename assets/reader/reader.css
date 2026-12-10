@@ -1,0 +1,54 @@
+/* Shared, progressively enhanced novel reader. Site chrome keeps its own design. */
+.reader-settings, .reading-progress, .reading-finish {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font: 0.9rem/1.7 var(--sans);
+  letter-spacing: normal;
+}
+.reader-settings { border-left: 3px solid var(--accent); }
+.reader-settings summary { cursor: pointer; font-weight: 700; min-height: 2rem; }
+.reader-settings summary::after { content: "文字・余白・紙面"; display: inline-block; margin-left: 1em; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+.reader-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: 1rem 0; }
+.reader-control { display: grid; gap: 0.4rem; min-width: 0; }
+.reader-control label { font-weight: 700; }
+.reader-control input { width: 100%; min-height: 2.75rem; accent-color: var(--accent); }
+.reader-control select, .reader-settings button, .reading-finish button {
+  min-height: 2.75rem; max-width: 100%; padding: 0.5rem 0.8rem;
+  border: 1px solid var(--ink); border-radius: 0; color: var(--ink); background: var(--paper); font: inherit;
+}
+.reader-settings button, .reading-finish button { cursor: pointer; }
+.reader-settings :focus-visible, .reading-progress :focus-visible, .reading-finish :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.reader-help, .reader-save-notice { font-size: 0.8rem; margin: 0.7rem 0; }
+.reader-save-notice { font-weight: 700; }
+.reading-progress { margin: 0; border-inline: 0; border-bottom: 1px solid var(--ink); padding: 1.4rem clamp(1.2rem, 5vw, 4rem); }
+.reading-progress p { margin: 0 0 0.6rem; }
+.reading-progress progress { display: block; width: min(100%, 28rem); height: 0.65rem; accent-color: var(--accent); margin: 0.8rem 0 1rem; }
+.reader-resume { display: inline-block; padding: 0.65rem 1rem; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 700; }
+.reader-resume[hidden] { display: none; }
+.reader-read-check { display: inline-block; margin-left: 0.6em; color: var(--accent); font: 700 0.8rem/1.5 var(--sans); white-space: nowrap; }
+.reading-finish { margin-top: 0; }
+.reading-finish p { margin: 0.6rem 0; }
+.reader-page[data-reader-ready] .story-body {
+  width: 100%; max-width: var(--reader-line-width, 42rem);
+  font-size: var(--reader-size, clamp(1rem, 1.7vw, 1.1rem));
+  line-height: var(--reader-leading, 2.15);
+  font-family: var(--reader-font, var(--serif));
+}
+.reader-page[data-reader-width] .episode-article { max-width: max(44rem, var(--reader-line-width)); }
+.reader-page[data-reader-theme] .reader-main { background: var(--reader-paper); color: var(--reader-ink); --muted: var(--reader-muted); --accent: var(--reader-accent); --ink: var(--reader-ink); --rule: var(--reader-rule); --paper: var(--reader-paper); --accent-soft: var(--reader-soft); }
+.reader-page[data-reader-theme] .story-body rt { color: var(--reader-muted); }
+.reader-page[data-reader-theme="white"] { --reader-paper: #fff; --reader-ink: #252525; --reader-muted: #595959; --reader-accent: #7d1f2d; --reader-rule: #bcbcbc; --reader-soft: #efe2e3; }
+.reader-page[data-reader-theme="black"] { --reader-paper: #171b1c; --reader-ink: #eee; --reader-muted: #bbb; --reader-accent: #ffb5c1; --reader-rule: #777; --reader-soft: #343034; }
+.reader-page[data-reader-theme="cream"] { --reader-paper: #f5f3e7; --reader-ink: #252525; --reader-muted: #59564c; --reader-accent: #7d1f2d; --reader-rule: #b5afa1; --reader-soft: #e8ded1; }
+.reader-page[data-reader-theme="blue"] { --reader-paper: #e1eef5; --reader-ink: #252525; --reader-muted: #465660; --reader-accent: #702333; --reader-rule: #9bafb9; --reader-soft: #d0dee8; }
+@media (max-width: 640px) {
+  .reader-controls { grid-template-columns: 1fr; }
+  .reader-settings, .reading-finish { padding: 0.85rem; }
+  .reader-page[data-reader-ready] .story-body { line-height: var(--reader-leading, 2.05); }
+  .reader-width-help { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .reader-settings, .reading-progress, .reading-finish { display: none; } }
