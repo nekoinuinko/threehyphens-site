@@ -37,11 +37,18 @@ for (const dir of await fs.readdir(path.join(root, 'works'), { withFileTypes: tr
     }
   }
   if (!toc.includes('novel-page series-page')) continue;
-  const episodes = [...toc.matchAll(/<a class="episode-link" href="\.\/episodes\/([^"/]+\.html)">([\s\S]*?)<\/a>/g)].map(m => ({
-    id: m[1], title: m[2].match(/<span class="episode-title">([\s\S]*?)<\/span>/)?.[1].replace(/<[^>]*>/g, '') ?? m[1]
-  }));
+  const episodes = [...toc.matchAll(/<a class="episode-link" href="\.\/episodes\/([^"/]+\.html)">([\s\S]*?)<\/a>/g)].map(m => ({ id: m[1] }));
   if (!episodes.length) continue;
   if (new Set(episodes.map(e => e.id)).size !== episodes.length) throw new Error(`Duplicate episode: ${dir.name}`);
+  // The index displays the episode number separately. Keep the full original
+  // heading in the reader catalog for history, notices and reading tools.
+  for (const episode of episodes) {
+    const filename = path.join(workPath, 'episodes', episode.id);
+    const episodeHtml = await fs.readFile(filename, 'utf8');
+    const heading = episodeHtml.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/)?.[1];
+    if (heading == null) throw new Error(`Missing episode heading: ${filename}`);
+    episode.title = heading.replace(/<[^>]*>/g, '');
+  }
   catalog[dir.name] = episodes;
   for (const filename of ['index.html', ...episodes.map(e => `episodes/${e.id}`)]) {
     const fullPath = path.join(workPath, filename);
