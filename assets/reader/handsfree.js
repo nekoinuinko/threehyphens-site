@@ -9,7 +9,7 @@
     const tokenParam = 'reader-next';
     const namePrefix = 'novel-reader-handoff:';
     const minimum = media ? 0.5 : 60, maximum = media ? 12 : 3600;
-    const step = media ? 0.1 : 10, nudge = media ? 0.2 : 20;
+    const step = media ? 0.1 : 10, nudge = media ? 0.2 : 100;
     const normalize = value => Number(Math.max(minimum, Math.min(maximum, Math.round(value / step) * step)).toFixed(media ? 1 : 0));
     const speedText = () => media ? `${prefs.speed.toFixed(1)}画面／分` : `${prefs.speed}字／分`;
     const contentName = media ? '画像・説明文' : '本文';
