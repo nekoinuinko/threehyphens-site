@@ -93,12 +93,19 @@
   }
 
   window.NovelReaderRSVP = function ({ story, settingsToggle, panel: readingPanel, namespace,
-    read, save, element, updateNotices, onComplete = () => {} }) {
+    read, save, element, updateNotices, episodes, current, episodeURL, work, onComplete = () => {} }) {
     const prefsKey = `${namespace}rsvp`, raw = read(prefsKey) || {};
+    const handoffKey = `${namespace}rsvp-next`, tokenParam = 'rsvp-next', namePrefix = 'novel-rsvp-handoff:';
+    const episodeIndex = episodes.findIndex(episode => episode.id === current);
+    const next = episodes[episodeIndex + 1];
     const valid = (v, min, max, fallback) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : fallback;
-    const prefs = { count: Math.round(valid(raw.count, 5, 60, 20)), interval: Math.round(valid(raw.interval, 200, 5000, 1000) / 100) * 100 };
+    const prefs = { count: Math.round(valid(raw.count, 5, 60, 20)), interval: Math.round(valid(raw.interval, 200, 5000, 1000) / 100) * 100, next: raw.next === true };
     let state = 'idle', timer = 0, index = 0, chunks = [], paras = [], total = 0;
+    let generation = 0, navigating = false, measuredWidth = 0;
     let wake = null, wakeGeneration = 0;
+    const active = () => state === 'running' || state === 'transition';
+    function clearHandoff() { try { sessionStorage.removeItem(handoffKey); } catch { /* Optional continuity only. */ } }
+    function cancelPending() { generation++; clearTimeout(timer); if (!navigating) clearHandoff(); }
     const panel = element('div', 'reader-settings rsvp-settings'); panel.id = 'rsvp-settings-panel'; panel.hidden = true;
     const toggle = element('button', 'reader-settings-toggle rsvp-toggle'); toggle.type = 'button';
     toggle.setAttribute('aria-controls', panel.id); toggle.setAttribute('aria-expanded', 'false');
@@ -128,7 +135,7 @@
     fullButton.hidden = !document.fullscreenEnabled || !shell.requestFullscreen;
     header.append(title, fullButton, button('終了', stop));
     const stage = element('div', 'rsvp-stage');
-    const line = button('', () => state === 'running' ? pause() : resume(), 'rsvp-line');
+    const line = button('', () => active() ? pause() : resume(), 'rsvp-line');
     line.setAttribute('aria-describedby', 'rsvp-instructions');
     stage.append(line);
     const footer = element('div', 'rsvp-footer');
@@ -136,18 +143,19 @@
     const progress = element('progress'); progress.max = 100; progress.value = 0; progress.setAttribute('aria-label', 'この話の表示位置');
     const buttons = element('div', 'handsfree-buttons');
     const previous = button('前の文章', back);
-    const pauseButton = button('一時停止', () => state === 'running' ? pause() : resume());
+    const pauseButton = button('一時停止', () => active() ? pause() : resume());
     buttons.append(previous, pauseButton, button('最初から', restart));
     const dialogControls = element('div', 'reader-controls');
     const adjustments = element('details', 'rsvp-adjustments');
     adjustments.append(element('summary', '', '表示と速度の調整'), dialogControls);
-    const help = element('p', 'reader-help', '文章のタップで一時停止・再開。タブを離れると一時停止します。この話の最後で停止します。'); help.id = 'rsvp-instructions';
+    const help = element('p', 'reader-help'); help.id = 'rsvp-instructions';
     footer.append(info, progress, buttons, adjustments, help);
     shell.append(header, stage, footer); dialog.append(shell);
     // Keep the dialog within the paper theme, including in the fullscreen top layer.
     (story.closest('.reader-main') || document.body).append(dialog);
 
     const inputs = [];
+    const nextInputs = [];
     function addControls(parent, suffix) {
       for (const [key, caption, min, max, step] of [
         ['count', '表示する文字数（目安）', 5, 60, 1], ['interval', '文章の切り替え速度', 200, 5000, 100]
@@ -163,12 +171,24 @@
         });
         wrap.append(label, input); parent.append(wrap);
       }
+      const nextWrap = element('label', 'handsfree-check');
+      const nextInput = element('input'); nextInput.type = 'checkbox'; nextInput.id = `rsvp-next-enabled${suffix}`; nextInput.checked = prefs.next;
+      nextInputs.push(nextInput);
+      nextInput.addEventListener('change', () => {
+        prefs.next = nextInput.checked; syncControls(); save(prefsKey, prefs);
+        if (!prefs.next && state === 'transition') { cancelPending(); releaseWake(); state = 'complete'; show('次話への移動を取り消しました。'); }
+      });
+      nextWrap.append(nextInput, element('span', '', '話末で次の話へ移動して速読を続ける（同じ作品のみ）'));
+      const nextSettings = element('div', 'rsvp-next-setting'); nextSettings.append(nextWrap); parent.append(nextSettings);
     }
     function syncControls() {
       inputs.forEach(({ key, input, output }) => {
         input.value = prefs[key]; output.textContent = key === 'count' ? `${prefs.count}文字程度` : `${(prefs.interval / 1000).toFixed(1)}秒ごと`;
         input.setAttribute('aria-valuetext', output.textContent);
       });
+      nextInputs.forEach(input => { input.checked = prefs.next; });
+      help.textContent = '文章のタップで一時停止・再開。タブを離れると一時停止します。' +
+        (prefs.next ? '話末の3秒後に次話へ進み、最終話で停止します。' : 'この話の最後で停止します。');
     }
     addControls(controls, ''); addControls(dialogControls, '-dialog'); syncControls(); updateNotices();
 
@@ -181,7 +201,7 @@
       const generation = ++wakeGeneration;
       try {
         const lock = await navigator.wakeLock.request('screen');
-        if (generation !== wakeGeneration || state !== 'running' || document.visibilityState !== 'visible') { await lock.release(); return; }
+        if (generation !== wakeGeneration || !active() || document.visibilityState !== 'visible') { await lock.release(); return; }
         wake = lock; lock.addEventListener('release', () => { if (wake === lock) wake = null; });
       } catch { /* RSVP works even when keeping the screen on is unavailable. */ }
     }
@@ -190,12 +210,12 @@
       line.textContent = chunk?.text || '表示できる本文がありません。';
       fitLine();
       previous.disabled = index === 0;
-      pauseButton.textContent = state === 'running' ? '一時停止' : state === 'complete' ? 'もう一度読む' : '再開';
-      line.title = state === 'running' ? 'タップで一時停止' : 'タップで再開';
+      pauseButton.textContent = active() ? '一時停止' : state === 'complete' ? 'もう一度読む' : '再開';
+      line.title = active() ? 'タップで一時停止' : 'タップで再開';
       const percent = chunk && total ? Math.round(chunk.end / total * 100) : 0;
       progress.value = percent;
       progress.setAttribute('aria-valuetext', `${percent}%`);
-      const statusText = message || (state === 'running' ? '読書中' : state === 'complete' ? 'この話の最後まで表示しました。' : '一時停止中');
+      const statusText = message || (state === 'transition' ? '3秒後に次の話へ移動します。一時停止・終了で取り消せます。' : state === 'running' ? '読書中' : state === 'complete' ? 'この話の最後まで表示しました。' : '一時停止中');
       if (info.textContent !== statusText) info.textContent = statusText;
     }
     function fitLine() {
@@ -208,6 +228,7 @@
       if (available > 0 && measured > available) line.style.fontSize = `${Math.floor(parseFloat(style.fontSize) * available / measured * 100) / 100}px`;
     }
     function schedule() {
+      if (state === 'transition') return;
       clearTimeout(timer);
       if (state !== 'running') return;
       const chunk = chunks[index];
@@ -215,13 +236,14 @@
       timer = setTimeout(() => {
         if (document.visibilityState !== 'visible') { pause('タブを離れたため一時停止しました。'); return; }
         if (index + 1 >= chunks.length) {
-          state = 'complete'; releaseWake(); show(); onComplete(); return;
+          finish(); return;
         }
         index++; show(); schedule();
       }, prefs.interval * factor);
     }
     function rebuild() {
       if (!paras.length || !dialog.open) return;
+      if (state === 'transition') pause('表示が変わったため一時停止しました。再開すると残りを表示します。');
       const offset = chunks[index]?.start || 0;
       const history = chunks.slice(0, index);
       line.style.removeProperty('font-size');
@@ -230,12 +252,14 @@
       const width = Math.max(1, line.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 4);
       const fits = text => !ctx || ctx.measureText(text).width + Math.max(0, characters(text).length - 1) * (parseFloat(style.letterSpacing) || 0) <= width;
       chunks = history.concat(split(paras, prefs.count, fits, offset)); index = history.length;
+      measuredWidth = stage.clientWidth;
       // A resized/changed final line must receive its full display time again.
       if (state === 'complete') state = 'paused';
       show(); schedule();
     }
     function start() {
       if (document.visibilityState !== 'visible') return;
+      cancelPending(); navigating = false;
       window.dispatchEvent(new CustomEvent('novel-reader:mode', { detail: 'rsvp' }));
       paras = paragraphs(story); total = paras.reduce((n, p) => n + p.chars.length, 0); index = 0; chunks = [];
       try { applyAnalysis(paras, JSON.parse(document.getElementById('rsvp-analysis')?.textContent || 'null')); } catch { /* Use complete words when build data is missing or stale. */ }
@@ -246,7 +270,7 @@
     }
     function pause(message) {
       if (state === 'idle') return;
-      clearTimeout(timer); releaseWake();
+      cancelPending(); releaseWake();
       if (state !== 'complete') state = 'paused';
       show(message);
     }
@@ -259,15 +283,42 @@
       pause(); index = Math.max(0, index - 1); state = 'paused'; rebuild();
     }
     function restart() {
-      clearTimeout(timer); state = 'paused'; index = 0; chunks = []; rebuild(); resume();
+      cancelPending(); state = 'paused'; index = 0; chunks = []; rebuild(); resume();
     }
     function stop() {
-      clearTimeout(timer); releaseWake(); state = 'idle';
+      cancelPending(); releaseWake(); state = 'idle';
       if (document.fullscreenElement === shell) Promise.resolve(document.exitFullscreen()).catch(() => {});
       if (dialog.open) dialog.close();
       document.documentElement.classList.remove('reader-rsvp-open');
       panelStatus.textContent = '終了しました。開始を押すと本文の最初から表示します。';
       if (document.visibilityState === 'visible') startButton.focus({ preventScroll: true });
+    }
+    function finish() {
+      state = 'complete'; releaseWake(); show(); onComplete();
+      if (!prefs.next || !next) {
+        if (prefs.next && !next) show('最終話の最後まで表示しました。');
+        return;
+      }
+      state = 'transition'; show(); requestWake();
+      const id = ++generation;
+      timer = setTimeout(() => {
+        if (id !== generation || state !== 'transition' || !prefs.next) return;
+        if (document.visibilityState !== 'visible') { pause('タブを離れたため次話への移動を取り消しました。'); return; }
+        const previousName = window.name;
+        try {
+          const token = crypto.randomUUID();
+          const target = new URL(episodeURL(next.id)); target.searchParams.set(tokenParam, token);
+          const source = new URL(location.href); source.hash = '';
+          const handoff = { token, work, from: source.href, to: episodeURL(next.id), expires: Date.now() + 60000,
+            previousName, settings: { ...prefs } };
+          const payload = JSON.stringify(handoff); sessionStorage.setItem(handoffKey, payload);
+          if (sessionStorage.getItem(handoffKey) !== payload) throw new Error('No session storage');
+          window.name = namePrefix + token; navigating = true; releaseWake(); location.assign(target.href);
+        } catch {
+          window.name = previousName; navigating = false; clearHandoff(); releaseWake();
+          state = 'complete'; show('次話へ自動移動できませんでした。終了してページの次話リンクから進めます。');
+        }
+      }, 3000);
     }
     async function fullscreen() {
       try {
@@ -283,12 +334,44 @@
       fullButton.textContent = document.fullscreenElement === shell ? '全画面を解除' : '全画面表示';
       if (state !== 'idle') rebuild();
     });
-    document.addEventListener('visibilitychange', () => { if (state === 'running' && document.visibilityState !== 'visible') pause('タブを離れたため一時停止しました。'); });
+    document.addEventListener('visibilitychange', () => { if ((active() || state === 'preparing') && document.visibilityState !== 'visible') pause('タブを離れたため一時停止しました。'); });
     window.addEventListener('pagehide', () => { if (state !== 'idle') stop(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) { navigating = false; stop(); } });
     window.addEventListener('novel-reader:mode', event => { if (event.detail !== 'rsvp' && state !== 'idle') stop(); });
-    if (window.ResizeObserver) new ResizeObserver(() => { if (state !== 'idle') rebuild(); }).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(() => { if (state !== 'idle' && stage.clientWidth !== measuredWidth) rebuild(); }).observe(stage);
     else window.addEventListener('resize', () => { if (state !== 'idle') rebuild(); });
     document.fonts?.ready.then(() => { if (state !== 'idle') rebuild(); });
     story.addEventListener('novel-reader:layout', () => { if (state !== 'idle') rebuild(); });
+
+    // Only a one-use handoff from this work's previous episode in the same tab
+    // can resume RSVP. Ordinary visits, reloads, history and copied tabs stay idle.
+    let handoff;
+    try { handoff = JSON.parse(sessionStorage.getItem(handoffKey)); } catch { /* No continuity. */ }
+    clearHandoff();
+    const sameTab = handoff && window.name === namePrefix + handoff.token;
+    if (sameTab) window.name = typeof handoff.previousName === 'string' ? handoff.previousName : '';
+    const url = new URL(location.href), token = url.searchParams.get(tokenParam);
+    url.searchParams.delete(tokenParam);
+    if (token) { try { history.replaceState(history.state, '', url.href); } catch { /* Validation still applies. */ } }
+    const prior = episodes[episodeIndex - 1];
+    let validSource = false;
+    try {
+      const source = new URL(handoff.from), expected = prior && new URL(episodeURL(prior.id));
+      validSource = !!expected && source.origin === expected.origin && source.pathname === expected.pathname;
+    } catch { /* Missing or malformed source. */ }
+    const carried = handoff?.settings;
+    if (token && handoff?.token === token && sameTab && handoff.work === work && handoff.to === url.href &&
+        handoff.from === document.referrer && validSource && handoff.expires > Date.now() && handoff.expires <= Date.now() + 60000 &&
+        performance.getEntriesByType('navigation')[0]?.type === 'navigate' && document.visibilityState === 'visible' &&
+        carried?.next === true && Number.isInteger(carried.count) && carried.count >= 5 && carried.count <= 60 &&
+        Number.isInteger(carried.interval) && carried.interval >= 200 && carried.interval <= 5000 && carried.interval % 100 === 0) {
+      Object.assign(prefs, { count: carried.count, interval: carried.interval, next: true });
+      syncControls(); save(prefsKey, prefs);
+      state = 'preparing'; const id = generation;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (id !== generation || state !== 'preparing' || document.visibilityState !== 'visible') return;
+        start();
+      }));
+    }
   };
 })();

@@ -252,6 +252,7 @@
     });
     window.NovelReaderRSVP?.({
       story, settingsToggle, panel, namespace, read, save, element, updateNotices,
+      episodes, current, episodeURL, work,
       onComplete() { if (!autoDisabled) setRead(true); }
     });
   }

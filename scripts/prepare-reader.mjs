@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = {};
 const galleryCatalog = {};
-const version = '20261211-rsvp-morph-1';
+const version = '20261211-rsvp-next-1';
 for (const dir of await fs.readdir(path.join(root, 'works'), { withFileTypes: true })) {
   if (!dir.isDirectory()) continue;
   const workPath = path.join(root, 'works', dir.name);
