@@ -148,13 +148,13 @@ img {
 .eyebrow {
   margin: 0 0 1rem;
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.69rem;
 }
 
 .hero h1 {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(3rem, 6.2vw, 5.6rem);
+  font-size: clamp(2.65rem, 5.35vw, 4.8rem);
   font-weight: 850;
   line-height: 0.94;
   letter-spacing: -0.07em;
@@ -176,7 +176,7 @@ img {
 
 .lead {
   margin: 0;
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-size: clamp(1.1rem, 1.7vw, 1.35rem);
   font-weight: 650;
   letter-spacing: 0.04em;
 }
@@ -186,7 +186,7 @@ img {
   margin: 0.9rem 0 0;
   color: var(--muted);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   line-height: 1.65;
 }
 
@@ -194,11 +194,11 @@ img {
   display: inline-flex;
   gap: 1.1rem;
   align-items: center;
-  margin-top: 2.5rem;
+  margin-top: 2rem;
   padding: 0.65rem 0.2rem 0.45rem;
   border-bottom: 1px solid var(--ink);
   font-family: var(--sans);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 750;
   letter-spacing: 0.08em;
   text-decoration: none;
@@ -680,7 +680,7 @@ img {
   }
 
   .hero h1 {
-    font-size: clamp(2.55rem, 13vw, 4rem);
+    font-size: clamp(2.25rem, 11vw, 3.5rem);
   }
 
   .hero-art {
