@@ -6,6 +6,43 @@
   const characters = text => graphemes ? [...graphemes.segment(text)].map(part => part.segment) : Array.from(text);
   const closing = /^[、。，．！？!?：:；;…‥ー）」』】〉》〕］｝\)\]\}”’]/u;
   const opening = /[（「『【〈《〔［｛\(\[\{“‘]$/u;
+  function fingerprint(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+    return (hash >>> 0).toString(16);
+  }
+  function applyAnalysis(paras, data) {
+    const text = paras.map(p => p.chars.join('')).join('\n');
+    const length = paras.reduce((n, p) => n + p.chars.length, 0);
+    if (data?.version !== 1 || data.hash !== fingerprint(text) || data.length !== length || !Array.isArray(data.ends)) return false;
+    let previous = 0;
+    for (const end of data.ends) {
+      if (!Number.isSafeInteger(end) || end <= previous || end > length) return false;
+      previous = end;
+    }
+    const ends = new Set(data.ends);
+    if (paras.some(p => !ends.has(p.start + p.chars.length))) return false;
+    let cursor = 0;
+    for (const para of paras) {
+      para.ends = [];
+      while (cursor < data.ends.length && data.ends[cursor] <= para.start + para.chars.length) para.ends.push(data.ends[cursor++] - para.start);
+    }
+    return true;
+  }
+
+  // If a locally edited page has not been regenerated yet, retain whole words.
+  function fallbackEnds(chars) {
+    if (!words) return [chars.length];
+    const parts = [...words.segment(chars.join(''))];
+    const ends = []; let offset = 0;
+    const dependent = /^(?:は|が|を|に|へ|で|と|も|の|から|まで|より|ので|のに|て|た|だ|です|ます|まし|ない|なかっ|れる|られる|いる|い|ほしい)$/u;
+    for (let i = 0; i < parts.length; i++) {
+      offset += characters(parts[i].segment).length;
+      const next = parts[i + 1]?.segment;
+      if (!next || (!dependent.test(next) && !closing.test(next) && !opening.test(parts[i].segment))) ends.push(offset);
+    }
+    return ends;
+  }
 
   function paragraphs(story) {
     let text = '';
@@ -33,29 +70,20 @@
       const chars = para.chars;
       let start = Math.max(0, offset - para.start);
       if (start >= chars.length) continue;
-      const boundaries = new Set();
-      if (words) {
-        let length = 0;
-        for (const part of words.segment(chars.join(''))) {
-          length += characters(part.segment).length; boundaries.add(length);
-        }
-      }
+      const boundaries = para.ends || fallbackEnds(chars);
       while (start < chars.length) {
-        let hard = start + 1;
-        while (hard < chars.length && hard - start < count && fits(chars.slice(start, hard + 1).join(''))) hard++;
-        let end = hard;
-        // Prefer the first punctuation, then a word boundary in the latter half.
-        for (let i = start; i < hard; i++) {
-          if (/[、。，．！？!?：:；;]/u.test(chars[i])) { end = i + 1; break; }
+        let end = start, distance = Infinity;
+        for (const boundary of boundaries) {
+          if (boundary <= start) continue;
+          const text = chars.slice(start, boundary).join('');
+          const fitting = fits(text);
+          if (end > start && !fitting) break;
+          const score = Math.abs(boundary - start - count);
+          if (score <= distance) { end = boundary; distance = score; }
+          // A phrase is indivisible even if it exceeds the target or screen width.
+          if (!fitting || boundary - start >= count || /[、。，．！？!?：:；;…‥][」』）】”’]*\s*$/u.test(text)) break;
         }
-        while (end < hard && closing.test(chars[end])) end++;
-        if (end === hard && hard < chars.length && !/[、。，．！？!?：:；;]/u.test(chars[hard - 1])) {
-          for (let i = hard; i > start + Math.floor((hard - start) / 2); i--) {
-            if (boundaries.has(i)) { end = i; break; }
-          }
-        }
-        // Avoid leaving closing punctuation at the start or an opening quote at the end.
-        while (end > start + 1 && (closing.test(chars[end] || '') || opening.test(chars[end - 1]))) end--;
+        if (end <= start) end = chars.length;
         chunks.push({ text: chars.slice(start, end).join(''), start: para.start + start,
           end: para.start + end, paragraphEnd: end === chars.length });
         start = end;
@@ -86,7 +114,7 @@
       const b = element('button', className, text); b.type = 'button'; b.addEventListener('click', action); return b;
     }
     const controls = element('div', 'reader-controls'); panel.append(controls);
-    panel.append(element('p', 'reader-help', '本文を最初から1行ずつ表示します。句読点や改行で区切り、画面幅に収まる長さに調整します。文末・段落末は少し長めに表示します。'));
+    panel.append(element('p', 'reader-help', '本文を最初から1行ずつ表示します。文字数は目安とし、単語・文節のまとまりを優先します。長い文節は文字を小さくして1行に収めます。文末・段落末は少し長めに表示します。'));
     const startButton = button('開始', start);
     const panelStatus = element('p', 'reader-help', '開始を押すまで文章は切り替わりません。'); panelStatus.setAttribute('role', 'status');
     panel.append(startButton, panelStatus, element('p', 'reader-save-notice'));
@@ -160,6 +188,7 @@
     function show(message) {
       const chunk = chunks[index];
       line.textContent = chunk?.text || '表示できる本文がありません。';
+      fitLine();
       previous.disabled = index === 0;
       pauseButton.textContent = state === 'running' ? '一時停止' : state === 'complete' ? 'もう一度読む' : '再開';
       line.title = state === 'running' ? 'タップで一時停止' : 'タップで再開';
@@ -168,6 +197,15 @@
       progress.setAttribute('aria-valuetext', `${percent}%`);
       const statusText = message || (state === 'running' ? '読書中' : state === 'complete' ? 'この話の最後まで表示しました。' : '一時停止中');
       if (info.textContent !== statusText) info.textContent = statusText;
+    }
+    function fitLine() {
+      line.style.removeProperty('font-size');
+      const style = getComputedStyle(line), canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const available = line.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 4;
+      const measured = ctx.measureText(line.textContent).width;
+      if (available > 0 && measured > available) line.style.fontSize = `${Math.floor(parseFloat(style.fontSize) * available / measured * 100) / 100}px`;
     }
     function schedule() {
       clearTimeout(timer);
@@ -186,6 +224,7 @@
       if (!paras.length || !dialog.open) return;
       const offset = chunks[index]?.start || 0;
       const history = chunks.slice(0, index);
+      line.style.removeProperty('font-size');
       const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
       const style = getComputedStyle(line); if (ctx) ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const width = Math.max(1, line.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 4);
@@ -199,6 +238,7 @@
       if (document.visibilityState !== 'visible') return;
       window.dispatchEvent(new CustomEvent('novel-reader:mode', { detail: 'rsvp' }));
       paras = paragraphs(story); total = paras.reduce((n, p) => n + p.chars.length, 0); index = 0; chunks = [];
+      try { applyAnalysis(paras, JSON.parse(document.getElementById('rsvp-analysis')?.textContent || 'null')); } catch { /* Use complete words when build data is missing or stale. */ }
       if (!total) { panelStatus.textContent = '表示できる本文がありません。'; return; }
       state = 'paused';
       document.documentElement.classList.add('reader-rsvp-open');

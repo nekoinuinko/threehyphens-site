@@ -1,0 +1,12 @@
+{
+  "name": "threehyphens-site-tools",
+  "private": true,
+  "scripts": {
+    "prepare-reader": "node scripts/prepare-reader.mjs",
+    "test:rsvp": "node --test scripts/rsvp-language.test.mjs"
+  },
+  "devDependencies": {
+    "kuromoji": "0.1.2",
+    "parse5": "8.0.0"
+  }
+}
