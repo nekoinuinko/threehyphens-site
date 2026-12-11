@@ -205,6 +205,7 @@
     }
     function start() {
       if (document.visibilityState !== 'visible') return;
+      window.dispatchEvent(new CustomEvent('novel-reader:mode', { detail: 'handsfree' }));
       halt(); dock.hidden = false;
       if (lastRect().bottom <= 0) { stop(`${endName}を過ぎています。読みたい位置に戻ってから開始してください。`); return; }
       const id = generation;
@@ -265,6 +266,9 @@
       if (prefs.tap && active() && !event.target.closest?.(interactive) && !window.getSelection()?.toString()) pause(`${contentName}のタップ・クリックで一時停止しました。`);
     });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' && active()) pause('タブを離れたため一時停止しました。'); });
+    window.addEventListener('novel-reader:mode', event => {
+      if (event.detail !== 'handsfree' && state !== 'idle') stop('別の読書モードを開始したため終了しました。');
+    });
     window.addEventListener('pagehide', () => { halt(); state = 'paused'; });
     window.addEventListener('pageshow', event => { if (event.persisted) { navigating = false; stop(); } });
 

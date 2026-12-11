@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = {};
 const galleryCatalog = {};
-const version = '20261210-13';
+const version = '20261211-rsvp-1';
 for (const dir of await fs.readdir(path.join(root, 'works'), { withFileTypes: true })) {
   if (!dir.isDirectory()) continue;
   const workPath = path.join(root, 'works', dir.name);
@@ -54,7 +54,11 @@ for (const dir of await fs.readdir(path.join(root, 'works'), { withFileTypes: tr
       html = html.replace(/(    <script defer src="[^"]*assets\/reader\/reader\.js[^"\s]*"><\/script>)/,
         `    <script defer src="${prefix}assets/reader/handsfree.js?v=${version}"></script>\n$1`);
     }
-    html = html.replace(/(assets\/reader\/(?:reader\.(?:css|js)|handsfree\.js)\?v=)[^"\s]+/g, `$1${version}`);
+    if (filename !== 'index.html' && !html.includes('assets/reader/rsvp.js')) {
+      html = html.replace(/(    <script defer src="[^"]*assets\/reader\/reader\.js[^"\s]*"><\/script>)/,
+        `    <script defer src="${prefix}assets/reader/rsvp.js?v=${version}"></script>\n$1`);
+    }
+    html = html.replace(/(assets\/reader\/(?:reader\.(?:css|js)|handsfree\.js|rsvp\.js)\?v=)[^"\s]+/g, `$1${version}`);
     if (filename !== 'index.html') {
       const index = episodes.findIndex(e => `episodes/${e.id}` === filename);
       const bottomNav = html.match(/<nav class="episode-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];

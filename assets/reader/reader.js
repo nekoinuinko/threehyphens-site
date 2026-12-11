@@ -250,6 +250,10 @@
       onReading() { armed = true; checkEnd(); },
       onComplete() { if (!autoDisabled && atEnd()) setRead(true); }
     });
+    window.NovelReaderRSVP?.({
+      story, settingsToggle, panel, namespace, read, save, element, updateNotices,
+      onComplete() { if (!autoDisabled) setRead(true); }
+    });
   }
   window.addEventListener('storage', event => {
     if (event.key === progressKey || event.key === null) { progress = validateProgress(read(progressKey)); renderProgress(); }
