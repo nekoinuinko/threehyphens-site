@@ -582,6 +582,10 @@ window.NovelReaderCatalog = {
     {
       "id": "12.html",
       "title": "それは本当に、熱中症ではないですね……。"
+    },
+    {
+      "id": "13.html",
+      "title": "これが、私の死ぬほど欲しかった『幸せな後日談』"
     }
   ],
   "father-essay": [

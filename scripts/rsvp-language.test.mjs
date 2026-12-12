@@ -45,7 +45,7 @@ test('句読点・かぎ括弧・絵文字・結合文字を失わず、古い�
   assert.equal(applyAnalysis(paras, { ...data, hash: 'outdated' }), false);
   assert.equal(applyAnalysis(paras, { ...data, ends: [2, 1] }), false);
 });
-test('全文166話の解析データと本文が一致し、すべての分割位置が文節境界', async () => {
+test('全文167話の解析データと本文が一致し、すべての分割位置が文節境界', async () => {
   const context = { window: {} };
   vm.runInNewContext(await fs.readFile(path.join(root, 'assets/reader/catalog.js'), 'utf8'), context);
   let episodes = 0, chunksChecked = 0;
@@ -68,6 +68,6 @@ test('全文166話の解析データと本文が一致し、すべての分割�
     for (const text of texts) for (const phrase of phrases(text)) if (characters(phrase).length > 24) longest.push({work,id:item.id,length:characters(phrase).length,phrase});
     episodes++;
   }
-  assert.equal(episodes, 166);
+  assert.equal(episodes, 167);
   console.log(`Checked ${episodes} episodes, ${chunksChecked} chunks; long phrase examples:`, longest.sort((a,b)=>b.length-a.length).slice(0,5));
 });

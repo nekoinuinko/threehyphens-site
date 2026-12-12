@@ -154,7 +154,7 @@ works/crowbar-nurse/index.html      「バールナース」の作品トップ�
 works/crowbar-nurse/episodes/       公開済み全133話の本文ページ
 works/crowbar-nurse/illustrations/  全191枚・全17ページのイラストコーナー
 works/crowbar-nurse-short-stories/index.html  「バールナース番外短編集」の作品トップ・目次
-works/crowbar-nurse-short-stories/episodes/   全12話の本文ページ
+works/crowbar-nurse-short-stories/episodes/   全13話の本文ページ
 works/oshimai-nekochan/index.html   「オシマイのネコチャン」の作品トップ
 works/oshimai-nekochan/comics/      全25枚・全3ページの漫画コーナー
 works/father-essay/index.html        「父上エッセイ」の作品トップ・目次
@@ -166,7 +166,7 @@ works/okan-comic/comics/             全16枚・全4ページの漫画コーナ�
 「バールナース」は公開済みの全133話を、7部に分けて掲載しています。
 同作品のイラスト191枚を、9～20枚ずつ17ページに分けて掲載しています。
 「バールナース番外短編集」は公開済み11話に、バックアップ内で下書きだった
-「それは本当に、熱中症ではないですね……。」をEP.12として加えた全12話を掲載しています。
+「それは本当に、熱中症ではないですね……。」をEP.12として加え、さらに第13話「これが、私の死ぬほど欲しかった『幸せな後日談』」を掲載しています。
 「オシマイのネコチャン」は漫画25枚を、3ページに分けて掲載しています。
 「父上エッセイ」は全11話を掲載しています。
 「オカン漫画」は漫画16枚を、4枚ずつ4ページに分けて掲載しています。
