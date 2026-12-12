@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "prepare-reader": "node scripts/prepare-reader.mjs",
-    "test:rsvp": "node --test scripts/rsvp-language.test.mjs"
+    "test:rsvp": "node --test scripts/rsvp-language.test.mjs",
+    "prepare-seo": "node scripts/prepare-seo.mjs",
+    "test:seo": "node scripts/prepare-seo.mjs --check"
   },
   "devDependencies": {
     "kuromoji": "0.1.2",

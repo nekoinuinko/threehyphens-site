@@ -192,3 +192,14 @@ https://nekoinuinko.github.io/threehyphens-site/#about
 リポジトリの公開は、収録作品や画像の権利放棄、またはサイト一式の転載・
 再配布・別サイトでの再公開を一律に許可するものではありません。
 利用する場合は、上記「About」に記載された条件に従ってください。
+
+検索エンジン向けの設定とサイトマップ
+------------------------------------
+作品や各話・漫画・イラストのHTMLを追加したあと、サイト直下で以下を実行してください。
+  npm run prepare-seo
+  npm run test:seo
+公開ページの正規URL（canonical）、著者メタデータ、主要ページの構造化データと
+sitemap.xmlが更新されます。既存の本文・読書機能・CSSには手を加えません。
+新作の主要ページについては scripts/prepare-seo.mjs の workInfo に作品情報を追加できます。
+Google Search Console のURLプレフィックスは https://nekoinuinko.github.io/threehyphens-site/ です。
+サイトマップは公開後 https://nekoinuinko.github.io/threehyphens-site/sitemap.xml から送信できます。
