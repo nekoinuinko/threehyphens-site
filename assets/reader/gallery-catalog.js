@@ -51,6 +51,9 @@ window.NovelReaderGalleryCatalog = {
     },
     {
       "id": "17.html"
+    },
+    {
+      "id": "18.html"
     }
   ],
   "okan-comic/comics": [
