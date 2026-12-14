@@ -200,6 +200,8 @@ https://nekoinuinko.github.io/threehyphens-site/#about
   npm run test:seo
 公開ページの正規URL（canonical）、著者メタデータ、主要ページの構造化データと
 sitemap.xmlが更新されます。既存の本文・読書機能・CSSには手を加えません。
+同じ処理でUmami Cloudのアクセス解析コードも全公開ページに設定されます。
+公開ドメインだけを計測し、URLのクエリ・ハッシュは計測対象から除外します。
 新作の主要ページについては scripts/prepare-seo.mjs の workInfo に作品情報を追加できます。
 Google Search Console のURLプレフィックスは https://nekoinuinko.github.io/threehyphens-site/ です。
 サイトマップは公開後 https://nekoinuinko.github.io/threehyphens-site/sitemap.xml から送信できます。

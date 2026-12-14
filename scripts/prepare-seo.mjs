@@ -11,6 +11,7 @@ const profile = 'activity/index.html';
 const siteId = `${base}${home}#website`;
 const personId = `${base}${profile}#author`;
 const author = 'threehyphens';
+const analyticsTag = '    <script defer src="https://cloud.umami.is/script.js" data-website-id="94a1def1-9e7d-4c23-b946-ad3951346d08" data-domains="nekoinuinko.github.io" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>';
 const homeTitle = 'threehyphens公式サイト｜バールナース・その他小説・漫画・イラスト';
 const homeDescription = 'threehyphensの公式個人創作サイト。完結済み長編小説『バールナース（Crowbar Nurse）』をはじめとする小説、漫画、イラスト、番外短編を無料公開。文字サイズや行間の調整、自動スクロールなどの読書機能も利用できます。';
 const crowbarPath = 'works/crowbar-nurse/index.html';
@@ -113,8 +114,11 @@ function prepareHtml(html, rel) {
   head = setMeta(head, 'author', author, nl);
   head = head.replace(/^[ \t]*<link\b[^>]*\brel=["']canonical["'][^>]*>\s*\r?\n?/gmi, '');
   head = head.replace(/^[ \t]*<script\b[^>]*\bid="site-seo-data"[^>]*>[\s\S]*?<\/script>\r?\n/gmi, '');
+  // Keep exactly one tracker on each public page, including pages added later.
+  head = head.replace(/^[ \t]*<script\b[^>]*\bsrc=["']https:\/\/cloud\.umami\.is\/script\.js["'][^>]*>\s*<\/script>\r?\n/gmi, '');
   const lines = [`    <link rel="canonical" href="${esc(absolute(rel))}">`];
   if (graph.length) lines.push(`    <script type="application/ld+json" id="site-seo-data">${nl}${jsonScript(graph).replaceAll('\n', nl)}${nl}    </script>`);
+  lines.push(analyticsTag);
   head = head.replace(/<\/head>/i, `${lines.join(nl)}${nl}  </head>`).replace(/(^[ \t]+)(?=    <link rel="canonical")/m, '');
   return html.replace(originalHead, head);
 }
