@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="author" content="threehyphens">
+    <meta name="theme-color" content="#f3f0e9">
+    <title>アクセス解析の設定 | threehyphens</title>
+    <link rel="canonical" href="https://nekoinuinko.github.io/threehyphens-site/analytics-settings.html">
+    <link rel="stylesheet" href="./styles.css">
+    <style>
+      .analytics-page {
+        width: min(100% - 2rem, 38rem);
+        margin: clamp(1rem, 6vh, 4rem) auto;
+        padding: clamp(1.35rem, 5vw, 2.75rem);
+        border: 1px solid var(--ink);
+        background: var(--paper);
+      }
+      .analytics-page h1 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.45rem, 5vw, 2rem);
+        line-height: 1.5;
+      }
+      .analytics-page .wordmark { margin-bottom: 1.5rem; }
+      .analytics-page p { margin: 0.65rem 0; }
+      .analytics-status {
+        padding: 1rem;
+        margin-block: 1.25rem;
+        border: 1px solid var(--rule);
+        background: var(--desk);
+        font-weight: 700;
+      }
+      .analytics-status[data-state="excluded"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .analytics-actions {
+        display: grid;
+        gap: 0.65rem;
+        margin: 1.25rem 0;
+      }
+      .analytics-actions button {
+        min-height: 48px;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--ink);
+        color: var(--ink);
+        background: var(--paper);
+        font: 700 0.95rem/1.55 var(--sans);
+        cursor: pointer;
+      }
+      .analytics-actions button:first-child {
+        color: var(--paper);
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .analytics-actions button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .analytics-actions button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .analytics-note {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .analytics-return { display: inline-block; margin-top: 1.25rem; }
+    </style>
+  </head>
+  <body>
+    <main class="analytics-page">
+      <a class="wordmark" href="./index.html"><span>threehyphens</span></a>
+      <h1>アクセス解析の設定</h1>
+      <p>このブラウザーでホームページを閲覧した際のアクセスを、Umamiの集計から除外できます。</p>
+      <div class="analytics-status" id="analytics-status" role="status" aria-live="polite">現在の設定を確認しています…</div>
+      <div class="analytics-actions">
+        <button id="analytics-exclude" type="button">このブラウザーのアクセスをカウントしない</button>
+        <button id="analytics-restore" type="button">カウントする設定に戻す</button>
+      </div>
+      <p class="analytics-note">設定は、この端末の現在のブラウザーに保存されます。別の端末・ブラウザーを使う場合や、サイトの保存データを削除した場合は、改めて設定してください。</p>
+      <p class="analytics-note">すでに記録されたアクセス数は変更されません。この設定ページ自体にはアクセス解析コードを設置していません。</p>
+      <a class="analytics-return" href="./index.html">トップページに戻る →</a>
+      <noscript><p>設定にはJavaScriptが必要です。</p></noscript>
+    </main>
+    <script>
+      (() => {
+        'use strict';
+        const key = 'umami.disabled';
+        const status = document.getElementById('analytics-status');
+        const exclude = document.getElementById('analytics-exclude');
+        const restore = document.getElementById('analytics-restore');
+        function refresh() {
+          try {
+            const excluded = Boolean(localStorage.getItem(key));
+            status.dataset.state = excluded ? 'excluded' : 'default';
+            status.textContent = excluded
+              ? '設定済み：このブラウザーからのアクセスは集計されません。'
+              : '現在の設定：このブラウザーはアクセス除外設定になっていません。';
+            exclude.disabled = excluded;
+            restore.disabled = !excluded;
+          } catch {
+            showError();
+          }
+        }
+        function showError() {
+          status.dataset.state = 'error';
+          status.textContent = '設定を保存できませんでした。このホームページを通常のブラウザーで開き直してお試しください。';
+        }
+        exclude.addEventListener('click', () => {
+          try {
+            localStorage.setItem(key, '1');
+            if (localStorage.getItem(key) !== '1') throw new Error('Not persisted');
+            refresh();
+          } catch {
+            showError();
+          }
+        });
+        restore.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(key);
+            if (localStorage.getItem(key) !== null) throw new Error('Not removed');
+            refresh();
+          } catch {
+            showError();
+          }
+        });
+        window.addEventListener('pageshow', refresh);
+        refresh();
+      })();
+    </script>
+  </body>
+</html>
