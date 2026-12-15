@@ -9,6 +9,10 @@
   font-size: clamp(1rem, 1.8vw, 1.2rem);
 }
 
+.crowbar-series .series-actions-external {
+  margin-top: 0.75rem;
+}
+
 /* Part labels: a full-height accent block, with a quiet title area. */
 .crowbar-series .chapter-group > summary {
   grid-template-columns: clamp(5.5rem, 10vw, 7rem) minmax(0, 1fr) 4rem 1.25rem;
