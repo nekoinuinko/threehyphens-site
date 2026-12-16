@@ -175,31 +175,6 @@ img {
   line-height: 1.65;
 }
 
-.hero-link {
-  display: inline-flex;
-  gap: 1.1rem;
-  align-items: center;
-  min-height: 2.4rem;
-  padding: 0.3rem 0.15rem;
-  border-bottom: 1px solid var(--ink);
-  font-family: var(--sans);
-  font-size: 0.76rem;
-  font-weight: 750;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-}
-
-.hero-link span {
-  color: var(--accent);
-  font-size: 1.1rem;
-  transition: transform 160ms ease;
-}
-
-.hero-link:hover span,
-.hero-link:focus-visible span {
-  transform: translateY(0.2rem);
-}
-
 .hero-art {
   width: clamp(3.5rem, 11vw, 8rem);
   margin: 0;
@@ -658,8 +633,7 @@ img {
   .hero {
     grid-template-areas:
       "title art"
-      "intro intro"
-      "link link";
+      "intro intro";
     gap: 0.4rem 0.75rem;
   }
 
@@ -673,11 +647,6 @@ img {
 
   .hero .lead {
     grid-area: intro;
-  }
-
-  .hero-link {
-    grid-area: link;
-    justify-self: start;
   }
 
   .hero-art {
