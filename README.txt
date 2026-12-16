@@ -80,7 +80,7 @@ Screen Wake Lockで画面の消灯を防ぎ、一時停止・終了・ページ�
 
 RSVP（1行ずつ表示するハンズフリー読書）
 --------------------------------------
-小説・エッセイ全166話で、既存の2つの読書設定の下に
+小説・エッセイ全161話で、既存の2つの読書設定の下に
 「手を使わず速読法を試したい時用」を表示します。
 assets/reader/rsvp.jsが本文の複製から表示用の文章を作り、本文・ルビ・ナビを維持します。
 表示文字数は5～60文字（初期値20）、切り替え速度は0.2～5.0秒（初期値1.0秒）です。
@@ -118,7 +118,7 @@ RSVPと自動スクロールは同時に動かず、片方を開始するとも�
 本文と解析データが一致しない場合は、ブラウザーの単語分割へフォールバックします。
 各話の追加・本文の変更時は、初回に npm ci を実行し、その後
 node scripts/prepare-reader.mjs （または npm run prepare-reader）で解析も更新します。
-npm run test:rsvp で文節・本文順序・全166話の分割境界を検証できます。
+npm run test:rsvp で文節・本文順序・全161話の分割境界を検証できます。
 開発用依存はpackage-lock.jsonで固定し、node_modulesは公開・コミットしません。
 
 イラスト・漫画の自動スクロール
@@ -154,7 +154,7 @@ works/crowbar-nurse/index.html      「バールナース」の作品トップ�
 works/crowbar-nurse/episodes/       公開済み全133話の本文ページ
 works/crowbar-nurse/illustrations/  全201枚・全18ページのイラストコーナー
 works/crowbar-nurse-short-stories/index.html  「バールナース番外短編集」の作品トップ・目次
-works/crowbar-nurse-short-stories/episodes/   公開中の8話の本文ページ
+works/crowbar-nurse-short-stories/episodes/   公開中の7話の本文ページ
 works/oshimai-nekochan/index.html   「オシマイのネコチャン」の作品トップ
 works/oshimai-nekochan/comics/      全25枚・全3ページの漫画コーナー
 works/father-essay/index.html        「父上エッセイ」の作品トップ・目次
@@ -165,7 +165,7 @@ works/okan-comic/comics/             全16枚・全4ページの漫画コーナ�
 「元勇者、わが子と国道沿いを楽しむ」は全10話を掲載済みです。
 「バールナース」は公開済みの全133話を、7部に分けて掲載しています。
 同作品のイラスト201枚を、9～20枚ずつ18ページに分けて掲載しています。
-「バールナース番外短編集」は第1～8話を公開しています。
+「バールナース番外短編集」は第1～7話を公開しています。
 「オシマイのネコチャン」は漫画25枚を、3ページに分けて掲載しています。
 「父上エッセイ」は全11話を掲載しています。
 「オカン漫画」は漫画16枚を、4枚ずつ4ページに分けて掲載しています。
