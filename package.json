@@ -5,7 +5,7 @@
     "prepare-reader": "node scripts/prepare-reader.mjs",
     "test:rsvp": "node --test scripts/rsvp-language.test.mjs",
     "prepare-seo": "node scripts/prepare-seo.mjs",
-    "test:seo": "node scripts/prepare-seo.mjs --check"
+    "test:seo": "node scripts/prepare-seo.mjs --check && node --test scripts/site-privacy.test.mjs"
   },
   "devDependencies": {
     "kuromoji": "0.1.2",
