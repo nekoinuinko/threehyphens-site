@@ -123,7 +123,7 @@ npm run test:rsvp で文節・本文順序・全161話の分割境界を検証�
 
 イラスト・漫画の自動スクロール
 ----------------------------
-イラスト19ページと漫画7ページでも、上部のページ移動リンクの直前に
+イラスト19ページと漫画8ページでも、上部のページ移動リンクの直前に
 「手を使わずに読む時のための調整」を表示します。開始待ち・一時停止/再開・
 常駐パネル・画面の消灯防止・タブ非表示時の停止は小説と共通です。
 assets/reader/gallery-reader.jsが画像ページを初期化し、handsfree.jsを共用します。
@@ -156,7 +156,7 @@ works/crowbar-nurse/illustrations/  全209枚・全19ページのイラストコ
 works/crowbar-nurse-short-stories/index.html  「バールナース番外短編集」の作品トップ・目次
 works/crowbar-nurse-short-stories/episodes/   公開中の7話の本文ページ
 works/oshimai-nekochan/index.html   「オシマイのネコチャン」の作品トップ
-works/oshimai-nekochan/comics/      全25枚・全3ページの漫画コーナー
+works/oshimai-nekochan/comics/      全29枚・全4ページの漫画コーナー
 works/father-essay/index.html        「父上エッセイ」の作品トップ・目次
 works/father-essay/episodes/         全11話の本文ページ
 works/okan-comic/index.html          「オカン漫画」の作品トップ
@@ -166,7 +166,7 @@ works/okan-comic/comics/             全16枚・全4ページの漫画コーナ�
 「バールナース」は公開済みの全133話を、7部に分けて掲載しています。
 同作品のイラスト209枚を、8～20枚ずつ19ページに分けて掲載しています。
 「バールナース番外短編集」は第1～7話を公開しています。
-「オシマイのネコチャン」は漫画25枚を、3ページに分けて掲載しています。
+「オシマイのネコチャン」は漫画29枚を、4ページに分けて掲載しています。
 「父上エッセイ」は全11話を掲載しています。
 「オカン漫画」は漫画16枚を、4枚ずつ4ページに分けて掲載しています。
 「Activity / 活動紹介」には、作品・SNS・ブログ・ショップ・依頼窓口をまとめています。

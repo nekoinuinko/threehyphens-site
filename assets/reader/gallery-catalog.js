@@ -82,6 +82,9 @@ window.NovelReaderGalleryCatalog = {
     },
     {
       "id": "03.html"
+    },
+    {
+      "id": "04.html"
     }
   ]
 };
