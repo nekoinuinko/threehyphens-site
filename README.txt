@@ -152,7 +152,7 @@ works/moto-yusha/index.html         小説の作品トップ・目次
 works/moto-yusha/episodes/          第1話～第10話の本文ページ
 works/crowbar-nurse/index.html      「バールナース」の作品トップ・部別目次
 works/crowbar-nurse/episodes/       公開済み全133話の本文ページ
-works/crowbar-nurse/illustrations/  全213枚・全20ページのイラストコーナー
+works/crowbar-nurse/illustrations/  全218枚・全20ページのイラストコーナー
 works/crowbar-nurse-short-stories/index.html  「バールナース番外短編集」の作品トップ・目次
 works/crowbar-nurse-short-stories/episodes/   公開中の7話の本文ページ
 works/oshimai-nekochan/index.html   「オシマイのネコチャン」の作品トップ
@@ -164,7 +164,7 @@ works/okan-comic/comics/             全16枚・全4ページの漫画コーナ�
 
 「元勇者、わが子と国道沿いを楽しむ」は全10話を掲載済みです。
 「バールナース」は公開済みの全133話を、7部に分けて掲載しています。
-同作品のイラスト213枚を、4～20枚ずつ20ページに分けて掲載しています。
+同作品のイラスト218枚を、8～20枚ずつ20ページに分けて掲載しています。
 「バールナース番外短編集」は第1～7話を公開しています。
 「オシマイのネコチャン」は漫画30枚を、4ページに分けて掲載しています。
 「父上エッセイ」は全11話を掲載しています。
